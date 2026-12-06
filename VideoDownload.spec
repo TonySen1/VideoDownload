@@ -79,6 +79,21 @@ for sub in ("extractor", "downloader", "postprocessor", "networking", "compat", 
 
 hiddenimports = sorted(set(hiddenimports))
 
+# ---- curl_cffi：部分站点（如 PornHub）需要浏览器 TLS 指纹伪装，
+#      yt-dlp 只有在检测到 curl_cffi 时才会启用 impersonation。
+#      它是带原生模块（_wrapper.pyd）的包，静态分析抓不到，必须显式收集。 ----
+try:
+    from PyInstaller.utils.hooks import collect_all
+
+    _ccf_datas, _ccf_binaries, _ccf_hidden = collect_all("curl_cffi")
+    datas += _ccf_datas
+    binaries += _ccf_binaries
+    hiddenimports = sorted(set(hiddenimports) | set(_ccf_hidden) | {
+        "curl_cffi", "curl_cffi.requests", "curl_cffi._wrapper",
+    })
+except Exception:
+    pass
+
 a = Analysis(
     ["main.py"],
     pathex=[str(ROOT)],

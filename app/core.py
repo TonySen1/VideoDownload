@@ -168,6 +168,24 @@ def _video_formats(info: dict) -> list[dict]:
     ]
 
 
+def _video_formats_lenient(info: dict) -> list[dict]:
+    """宽松兜底：部分站点（如 PornHub 的直连 mp4）带分辨率但缺 vcodec/acodec 元数据。
+
+    仅在严格过滤 `_video_formats` 结果为空时启用：只要有分辨率、不是纯音频、
+    也不是 storyboard（mhtml 缩略图）就当作视频格式。
+    """
+    out: list[dict] = []
+    for f in (info.get("formats") or []):
+        if not f.get("height"):
+            continue                       # 纯音频 / 无分辨率的都排除
+        if f.get("vcodec") == "none":
+            continue                       # 明确无视频轨（storyboard 等）
+        if f.get("ext") == "mhtml" or f.get("protocol") == "mhtml":
+            continue                       # storyboard 缩略图
+        out.append(f)
+    return out
+
+
 def _audio_formats(info: dict) -> list[dict]:
     return [
         f for f in (info.get("formats") or [])
@@ -202,6 +220,9 @@ def _pick_size(formats: list[dict], duration: float | None = None) -> int | None
 def build_quality_list(info: dict) -> list[QualityOption]:
     """按高度聚合可选清晰度，从高到低排列。"""
     videos = _video_formats(info)
+    if not videos:
+        # 严格过滤没结果时（典型：PornHub 直连 mp4 缺 vcodec 元数据），放宽一次
+        videos = _video_formats_lenient(info)
     audios = _audio_formats(info)
     duration = info.get("duration")
     best_audio_size = _pick_size(audios, duration) or 0

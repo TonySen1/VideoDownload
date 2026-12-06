@@ -1,5 +1,5 @@
 """VideoDownload - 基于 yt-dlp 的 Windows 图形化视频下载器。"""
 
-__version__ = "1.3.2"
+__version__ = "1.3.3"
 APP_NAME = "VideoDownload"
 REPO_URL = "https://github.com/TonySen1/VideoDownload"

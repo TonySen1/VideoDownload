@@ -1,3 +1,4 @@
 # VideoDownload 运行依赖
 yt-dlp>=2025.1.1
 Pillow>=10.0.0          # 仅用于显示缩略图，缺失时程序仍可运行
+curl_cffi>=0.7.0        # 浏览器 TLS 指纹伪装；PornHub 等站点必需（yt-dlp impersonation）
