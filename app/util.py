@@ -88,6 +88,7 @@ _DEFAULT_SETTINGS = {
     "out_format": "自动",
     "last_url": "",
     "cookiefile": "",
+    "theme": "light",
 }
 
 

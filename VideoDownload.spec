@@ -52,6 +52,8 @@ hiddenimports: list[str] = [
     "json",
     "urllib.request",
     "PIL.Image",
+    "PIL.ImageDraw",
+    "PIL.ImageOps",
     "PIL.ImageTk",
     "PIL._tkinter_finder",
 ]

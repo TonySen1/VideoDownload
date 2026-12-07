@@ -10,19 +10,35 @@ echo.
 
 if not exist ".venv\Scripts\python.exe" (
     echo [1/4] 创建虚拟环境...
-    py -3.12 -m venv .venv 2>nul || python -m venv .venv
+    where uv >nul 2>nul
+    if not errorlevel 1 (
+        uv venv .venv --python 3.12
+    ) else (
+        py -3.12 -m venv .venv 2>nul || python -m venv .venv
+    )
     if errorlevel 1 (
         echo [错误] 找不到 Python 3.12+，请先安装。
-        pause & exit /b 1
+        pause
+        exit /b 1
     )
 )
 
 echo [2/4] 安装依赖...
-".venv\Scripts\python.exe" -m pip install --upgrade pip -q
-".venv\Scripts\python.exe" -m pip install -r requirements-dev.txt -q
+where uv >nul 2>nul
+if not errorlevel 1 (
+    uv pip install --python ".venv\Scripts\python.exe" -r requirements-dev.txt -q
+) else (
+    ".venv\Scripts\python.exe" -m pip --version >nul 2>nul
+    if errorlevel 1 (
+        ".venv\Scripts\python.exe" -m ensurepip --upgrade >nul
+    )
+    ".venv\Scripts\python.exe" -m pip install --upgrade pip -q
+    ".venv\Scripts\python.exe" -m pip install -r requirements-dev.txt -q
+)
 if errorlevel 1 (
     echo [错误] 依赖安装失败。
-    pause & exit /b 1
+    pause
+    exit /b 1
 )
 
 echo [3/4] 清理旧产物...
@@ -33,7 +49,8 @@ echo [4/4] PyInstaller 打包...
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean VideoDownload.spec
 if errorlevel 1 (
     echo [错误] 打包失败，请查看上方日志。
-    pause & exit /b 1
+    pause
+    exit /b 1
 )
 
 echo.
