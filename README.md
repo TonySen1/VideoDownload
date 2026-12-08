@@ -1,5 +1,6 @@
 # VideoDownload — 基于 yt-dlp 的 Windows 视频下载器
-<img width="900" height="740" alt="Snipaste_2026-12-08_11-32-01" src="https://github.com/user-attachments/assets/40aea8c9-3969-40c3-8769-e18dc21227d4" />
+
+<img width="900" height="710" alt="vd" src="https://github.com/user-attachments/assets/62d7adeb-5c87-4d41-b297-9190f4db77aa" />
 
 一个用 tkinter 写的轻量桌面下载工具，底层用 **yt-dlp Python 库**（不是调用命令行），
 调用 **ffmpeg** 完成音视频合并与音频格式转换。
