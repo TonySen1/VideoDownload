@@ -37,8 +37,6 @@ from .util import (
     save_settings,
 )
 from .widgets import (
-    FONT_BRAND,
-    FONT_MD_BOLD,
     FONT_MONO,
     FONT_SM,
     FONT_SM_BOLD,
@@ -78,7 +76,6 @@ class VideoDownloadApp:
         self.last_file: Path | None = None
         self._thumb_image: Any = None
         self._thumb_raw: bytes | None = None
-        self._logo_image: Any = None
         self._quality_options: list[Any] = []
         self.bridge: BridgeServer | None = None
         self._pending_bridge_url: str | None = None
@@ -109,66 +106,54 @@ class VideoDownloadApp:
 
     # ------------------------------------------------------------ 构建界面
     def _build_ui(self) -> None:
-        self.root.title(f"{APP_NAME} v{__version__}")
+        self.root.title(APP_NAME)
         self._apply_window_icon()
-        self.root.geometry("900x710")
-        self.root.minsize(800, 640)
+        self.root.geometry("900x680")
+        self.root.minsize(800, 610)
         self.root.configure(bg=self.theme["bg"])
 
         t = self.theme
         self.outer = tk.Frame(self.root, bg=t["bg"])
-        self.outer.pack(fill="both", expand=True, padx=18, pady=(14, 14))
+        self.outer.pack(fill="both", expand=True, padx=18, pady=(10, 14))
         self.outer.columnconfigure(0, weight=1)
 
         # ============================================================
-        # 1. 顶部品牌与状态栏
+        # 1. 顶部紧凑状态栏（左：运行状态胶囊，右：版本链接 + 主题切换）
         # ============================================================
         self.header = tk.Frame(self.outer, bg=t["bg"])
-        self.header.grid(row=0, column=0, sticky="ew", pady=(0, 12))
+        self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
         self.header.columnconfigure(1, weight=1)
 
-        brand_wrap = tk.Frame(self.header, bg=t["bg"])
-        brand_wrap.grid(row=0, column=0, sticky="w")
-        self._brand_wrap = brand_wrap
+        left_bar = tk.Frame(self.header, bg=t["bg"])
+        left_bar.grid(row=0, column=0, sticky="w")
+        self._left_bar = left_bar
 
-        self.logo_canvas = tk.Canvas(
-            brand_wrap, width=30, height=30, bg=t["bg"], highlightthickness=0, bd=0
-        )
-        self.logo_canvas.pack(side="left", padx=(0, 10))
-        self._draw_brand_logo()
+        self.ffmpeg_pill = StatusPill(left_bar, "检测环境…", t, tone="neutral", parent_bg_key="bg")
+        self.ffmpeg_pill.pack(side="left", padx=(0, 6))
+        self._pills.append(self.ffmpeg_pill)
 
-        self.brand_label = tk.Label(
-            brand_wrap, text=APP_NAME, font=FONT_BRAND, bg=t["bg"], fg=t["ink"]
-        )
-        self.brand_label.pack(side="left")
+        self.bridge_pill = StatusPill(left_bar, "扩展桥接", t, tone="neutral", parent_bg_key="bg")
+        self.bridge_pill.pack(side="left", padx=(0, 6))
+        self._pills.append(self.bridge_pill)
+
+        self.cookie_pill = StatusPill(left_bar, "Cookies", t, tone="neutral", parent_bg_key="bg")
+        self._pills.append(self.cookie_pill)
+        # 仅在加载了 cookies 时显示
+
+        right_bar = tk.Frame(self.header, bg=t["bg"])
+        right_bar.grid(row=0, column=2, sticky="e")
+        self._right_bar = right_bar
 
         self.version_pill = StatusPill(
-            brand_wrap,
+            right_bar,
             f"v{__version__}",
             t,
             tone="neutral",
             parent_bg_key="bg",
             command=self._on_version_click,
         )
-        self.version_pill.pack(side="left", padx=(8, 0))
+        self.version_pill.pack(side="left", padx=(0, 6))
         self._pills.append(self.version_pill)
-
-        # 右侧状态胶囊 + 主题切换
-        right_bar = tk.Frame(self.header, bg=t["bg"])
-        right_bar.grid(row=0, column=2, sticky="e")
-        self._right_bar = right_bar
-
-        self.ffmpeg_pill = StatusPill(right_bar, "检测环境…", t, tone="neutral", parent_bg_key="bg")
-        self.ffmpeg_pill.pack(side="left", padx=(0, 6))
-        self._pills.append(self.ffmpeg_pill)
-
-        self.bridge_pill = StatusPill(right_bar, "扩展桥接", t, tone="neutral", parent_bg_key="bg")
-        self.bridge_pill.pack(side="left", padx=(0, 6))
-        self._pills.append(self.bridge_pill)
-
-        self.cookie_pill = StatusPill(right_bar, "Cookies", t, tone="neutral", parent_bg_key="bg")
-        self._pills.append(self.cookie_pill)
-        # 仅在加载了 cookies 时显示
 
         self.theme_btn = RoundedButton(
             right_bar,
@@ -176,14 +161,14 @@ class VideoDownloadApp:
             t,
             command=self.on_toggle_theme,
             variant="ghost",
-            height=28,
-            min_width=68,
+            height=26,
+            min_width=64,
             padx=10,
             radius=7,
             font=FONT_XS,
             parent_bg_key="bg",
         )
-        self.theme_btn.pack(side="left", padx=(4, 0))
+        self.theme_btn.pack(side="left")
         self._buttons.append(self.theme_btn)
 
         # ============================================================
@@ -385,9 +370,9 @@ class VideoDownloadApp:
         self._buttons.append(self.cookies_clear_btn)
 
         # ============================================================
-        # 4. 卡片 3：下载操作与实时进度
+        # 4. 卡片 3：下载操作与实时进度（紧凑布局）
         # ============================================================
-        act_card = Card(self.outer, t, padx=16, pady=14)
+        act_card = Card(self.outer, t, padx=16, pady=10)
         act_card.grid(row=3, column=0, sticky="ew", pady=(10, 0))
         self._cards.append(act_card)
         ab = act_card.body
@@ -400,15 +385,15 @@ class VideoDownloadApp:
 
         self.download_btn = RoundedButton(
             btn_row, "开始下载", t, command=self.on_download,
-            variant="primary", height=36, min_width=126, padx=22,
-            font=FONT_MD_BOLD, state="disabled",
+            variant="primary", height=32, min_width=118, padx=20,
+            font=FONT_SM_BOLD, state="disabled",
         )
         self.download_btn.grid(row=0, column=0)
         self._buttons.append(self.download_btn)
 
         self.cancel_btn = RoundedButton(
             btn_row, "取消下载", t, command=self.on_cancel,
-            variant="danger", height=36, min_width=88, padx=14,
+            variant="danger", height=32, min_width=84, padx=14,
             state="disabled",
         )
         self.cancel_btn.grid(row=0, column=1, padx=(8, 0))
@@ -416,17 +401,17 @@ class VideoDownloadApp:
 
         self.open_btn = RoundedButton(
             btn_row, "打开所在文件夹", t, command=self.on_open_folder,
-            variant="secondary", height=36, min_width=116, padx=14,
+            variant="secondary", height=32, min_width=112, padx=14,
             state="disabled",
         )
         self.open_btn.grid(row=0, column=3, sticky="e")
         self._buttons.append(self.open_btn)
 
-        self.progress = ModernProgressBar(ab, t, height=8, parent_bg_key="card")
-        self.progress.grid(row=1, column=0, sticky="ew", pady=(14, 0))
+        self.progress = ModernProgressBar(ab, t, height=7, parent_bg_key="card")
+        self.progress.grid(row=1, column=0, sticky="ew", pady=(10, 0))
 
         stat_row = tk.Frame(ab, bg=t["card"])
-        stat_row.grid(row=2, column=0, sticky="ew", pady=(8, 0))
+        stat_row.grid(row=2, column=0, sticky="ew", pady=(6, 0))
         stat_row.columnconfigure(0, weight=1)
         self._stat_row = stat_row
 
@@ -544,34 +529,6 @@ class VideoDownloadApp:
                 self.title_label.configure(wraplength=wrap)
             except tk.TclError:
                 pass
-
-    def _draw_brand_logo(self) -> None:
-        """顶部 30×30 品牌图标：优先用项目图标，失败则绘制品牌绿圆角下载徽标。"""
-        c = self.logo_canvas
-        c.delete("all")
-        c.configure(bg=self.theme["bg"])
-        if self._logo_image is None:
-            for base in (config.bundle_dir(), config.app_dir()):
-                for rel in ("assets/videodownload.ico", "extension/icons/icon128.png"):
-                    p = base / rel
-                    if p.is_file():
-                        try:
-                            from PIL import Image, ImageTk
-
-                            img = Image.open(p).convert("RGBA").resize((28, 28), Image.Resampling.LANCZOS)
-                            self._logo_image = ImageTk.PhotoImage(img)
-                            break
-                        except Exception:  # noqa: BLE001
-                            continue
-                if self._logo_image is not None:
-                    break
-        if self._logo_image is not None:
-            c.create_image(15, 15, image=self._logo_image, anchor="center")
-        else:
-            draw_rounded_rect(c, 1, 1, 29, 29, 8, fill=self.theme["accent"], outline="")
-            c.create_line(15, 8, 15, 19, fill="#ffffff", width=2.2, capstyle="round")
-            c.create_line(10, 14, 15, 19, 20, 14, fill="#ffffff", width=2.2, capstyle="round", joinstyle="round")
-            c.create_line(9, 22, 21, 22, fill="#ffffff", width=2.2, capstyle="round")
 
     def _draw_thumb_placeholder(self) -> None:
         """空状态 16:9 圆角占位缩略图。"""
@@ -696,10 +653,8 @@ class VideoDownloadApp:
         )
 
         # 容器背景
-        for f in (self.outer, self.header, self._brand_wrap, self._right_bar):
+        for f in (self.outer, self.header, self._left_bar, self._right_bar):
             f.configure(bg=t["bg"])
-        self.brand_label.configure(bg=t["bg"], fg=t["ink"])
-        self._draw_brand_logo()
 
         for card in self._cards:
             card.apply_theme(t)
@@ -783,8 +738,6 @@ class VideoDownloadApp:
             self.bridge_pill.set_status("桥接未开", "warn")
 
         self._yt_dlp_ver = str(env.get("yt_dlp_version") or "")
-        if self._yt_dlp_ver and not self.busy:
-            self.metric_label.configure(text=f"yt-dlp {self._yt_dlp_ver}")
 
         configured = self.settings.get("cookiefile", "")
         if configured and Path(configured).is_file():
@@ -803,7 +756,7 @@ class VideoDownloadApp:
         if active:
             self.cookie_pill.set_status("Cookies 已就绪", "ok")
             if not self.cookie_pill.winfo_ismapped():
-                self.cookie_pill.pack(side="left", padx=(0, 6), before=self.theme_btn)
+                self.cookie_pill.pack(side="left", padx=(0, 6))
         else:
             if self.cookie_pill.winfo_ismapped():
                 self.cookie_pill.pack_forget()
@@ -1144,7 +1097,7 @@ class VideoDownloadApp:
 
         self.download_btn.set_state("normal")
         self._set_status(f"✓ 解析成功，共 {len(labels)} 档清晰度可选。", "ok")
-        self.metric_label.configure(text=f"yt-dlp {self._yt_dlp_ver}" if self._yt_dlp_ver else "")
+        self.metric_label.configure(text="")
         self._log(f"✓ 标题：{info.effective_title}")
         for q in info.qualities:
             self._log(f"  · {q.label} — {q.size_text}")
