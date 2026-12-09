@@ -127,8 +127,10 @@ ffmpeg 单文件 100~170MB，塞进单文件 exe 后每次启动都要解压到 
 把 YouTube 4K 的 AV1 视频轨封装进 mp4 时会报
 `Could not write header ... Experimental feature` / `Conversion failed!`。
 
-本项目根目录已附带 `ffmpeg 9.0.2`（gyan.dev essentials 构建，已验证可封装 AV1→mp4）。
-如需自行更新：
+本项目根目录已附带 **自编译的精简 ffmpeg 9.0.2**（约 5MB，LGPL v2.1+，仅保留本程序用到的组件，
+同时保留 x86 SIMD 汇编，性能与原版完整构建一致）。构建脚本见 `tools/build_ffmpeg.sh`。
+
+如需自行更新为上游完整构建：
 
 - <https://www.gyan.dev/ffmpeg/builds/> → `ffmpeg-release-essentials.zip`
 - <https://github.com/BtbN/FFmpeg-Builds/releases> → `ffmpeg-master-latest-win64-gpl.zip`
@@ -443,4 +445,4 @@ rem 只测视频，不测音频
 本项目以 [MIT License](LICENSE) 发布。
 
 第三方依赖各自遵循其许可证：`yt-dlp`（Unlicense）、`Pillow`（HPND）、
-`ffmpeg`（未随仓库分发，按需自行获取并遵守其 LGPL/GPL 条款）。
+`ffmpeg`（随发布包分发，本项目自编译的精简构建，LGPL-2.1-or-later）。

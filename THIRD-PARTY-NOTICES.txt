@@ -12,22 +12,28 @@ The bundled third-party components are distributed under their own licenses.
     ffprobe.exe
 
 版本 / Version:
-    9.0.2-essentials_build-www.gyan.dev
+    9.0.2（本项目自编译的精简构建 / custom minimal build）
     Copyright (c) 2000-2026 the FFmpeg developers
 
 许可 / License:
-    GNU General Public License v3 (GPL-3.0)
-    本次构建启用了 --enable-gpl 与 --enable-version3，因此整体按 GPLv3 分发。
-    This build enables --enable-gpl and --enable-version3, so it is
-    distributed under GPLv3.
+    GNU Lesser General Public License v2.1 or later (LGPL-2.1-or-later)
+    本构建未启用 --enable-gpl / --enable-version3，因此按 LGPLv2.1+ 分发。
+    This build does NOT enable --enable-gpl or --enable-version3, so it is
+    distributed under LGPL-2.1-or-later.
+
+构建配置 / Build configuration:
+    由 tools/build_ffmpeg.sh 生成，仅启用 VideoDownload 实际使用的组件
+    （-c copy 音视频合并、mp3/m4a/flac/wav 音频转换、schannel TLS），
+    并保留 x86 SIMD 汇编以保证性能。
+    第三方库：libmp3lame（LGPL-2.0-or-later，来自 MSYS2 mingw-w64-ucrt-x86_64-lame）
 
 源码获取 / Source code:
     https://ffmpeg.org/download.html
     https://github.com/FFmpeg/FFmpeg
-    https://www.gyan.dev/ffmpeg/builds/          （本构建的发布方）
+    https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz      （本构建所用源码）
 
 许可证全文 / Full license text:
-    https://www.gnu.org/licenses/gpl-3.0.html
+    https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
 
 说明：
     本程序通过命令行调用 FFmpeg 完成音视频合并与转码，未修改 FFmpeg 源码，
